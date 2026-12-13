@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Smart Calculator & Analyzer</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --good-bg: #dcfce7;
+      --good-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --good-bg: #064e3b;
+      --good-text: #a7f3d0;
+      --warn-bg: #78350f;
+      --warn-text: #fde68a;
+      --bad-bg: #7f1d1d;
+      --bad-text: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge.good { background: var(--good-bg); color: var(--good-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.bad  { background: var(--bad-bg); color: var(--bad-text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-box strong {
+      font-size: 1.15rem;
+    }
+
+    .insight-text {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 12px 0;
+    }
+
+    .auth-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1 id="appTitle">স্মার্ট অ্যানালাইজার</h1>
+      <div class="controls">
+        <button class="icon-btn" id="langBtn" onclick="toggleLang()">EN</button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- অ্যাপ অ্যাক্টিভেশন কার্ড -->
+    <section class="card" id="activationCard">
+      <div class="input-group">
+        <label id="lblKey" for="keyInput">অ্যাপ অ্যাক্টিভেশন কোড (Activation Key)</label>
+        <input type="text" id="keyInput" placeholder="যেমন: ANALYZER-2026" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="activateBtn" onclick="handleActivate()">অ্যাপ অ্যাক্টিভ করুন</button>
+        <button class="btn-secondary" id="lockBtn" onclick="handleLock()">লক</button>
+      </div>
+      <p class="auth-msg" id="authMsg"></p>
+    </section>
+
+    <!-- মূল অ্যাপ কন্টেন্ট (অ্যাক্টিভ হলে দেখাবে) -->
+    <div id="mainApp" class="hidden">
+      <section class="card">
+        <div class="input-group">
+          <label id="lblBase" for="baseInput">মূল পরিমাণ / বিনিয়োগ (Base Value)</label>
+          <input type="number" id="baseInput" placeholder="যেমন: 10000" oninput="calculateAndAnalyze(false)" />
+        </div>
+
+        <div class="input-group">
+          <label id="lblTarget" for="targetInput">বর্তমান / প্রাপ্ত মান (Final Value)</label>
+          <input type="number" id="targetInput" placeholder="যেমন: 12500" oninput="calculateAndAnalyze(false)" />
+        </div>
+
+        <div class="input-group">
+          <label id="lblMode" for="modeSelect">হিসাবের ধরন (Analysis Mode)</label>
+          <select id="modeSelect" onchange="calculateAndAnalyze(false)">
+            <option value="profit" id="optProfit">লাভ / ক্ষতি বিশ্লেষণ (Profit / Loss)</option>
+            <option value="growth" id="optGrowth">শতকরা বৃদ্ধি / হ্রাস (Growth %)</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="saveBtn" onclick="calculateAndAnalyze(true)">হিসাব ও সেভ করুন</button>
+          <button class="btn-secondary" id="resetBtn" onclick="resetForm()">রিসেট</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 16px;">
+        <div class="result-header">
+          <strong id="resHeading">বিশ্লেষণ ফলাফল</strong>
+          <span class="badge good" id="statusBadge">প্রস্তুত</span>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <span id="lblNet">নিট পরিবর্তন</span>
+            <strong id="netResult">0.00</strong>
+          </div>
+          <div class="metric-box">
+            <span id="lblPercent">শতকরা হার</span>
+            <strong id="percentResult">0.00%</strong>
+          </div>
+        </div>
+
+        <p class="insight-text" id="insightBox">
+          উপরে সংখ্যা লিখুন, সাথে সাথে ফলাফল ও বিশ্লেষণ দেখতে পাবেন।
+        </p>
+      </section>
+
+      <section class="card" style="margin-top: 16px;">
+        <div class="history-header">
+          <strong id="histHeading">সংরক্ষিত ইতিহাস</strong>
+          <button class="icon-btn" id="clearHistBtn" onclick="clearHistory()">মুছুন</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const VALID_KEY = 'ANALYZER-2026';
+    let currentLang = 'bn';
+    let historyData = JSON.parse(localStorage.getItem('analyzer_history') || '[]');
+
+    const i18n = {
+      bn: {
+        appTitle: 'স্মার্ট অ্যানালাইজার',
+        lblKey: 'অ্যাপ অ্যাক্টিভেশন কোড (Activation Key)',
+        activateBtn: 'অ্যাপ অ্যাক্টিভ করুন',
+        lockBtn: 'লক',
+        keyValid: 'অ্যাপ সফলভাবে অ্যাক্টিভ হয়েছে।',
+        keyInvalid: 'ভুল অ্যাক্টিভেশন কোড। আবার চেষ্টা করুন।',
+        keyLocked: 'অ্যাপ লক করা হয়েছে।',
+        lblBase: 'মূল পরিমাণ / বিনিয়োগ (Base Value)',
+        lblTarget: 'বর্তমান / প্রাপ্ত মান (Final Value)',
+        lblMode: 'হিসাবের ধরন (Analysis Mode)',
+        optProfit: 'লাভ / ক্ষতি বিশ্লেষণ (Profit / Loss)',
+        optGrowth: 'শতকরা বৃদ্ধি / হ্রাস (Growth %)',
+        saveBtn: 'হিসাব ও সেভ করুন',
+        resetBtn: 'রিসেট',
+        resHeading: 'বিশ্লেষণ ফলাফল',
+        lblNet: 'নিট পরিবর্তন',
+        lblPercent: 'শতকরা হার',
+        histHeading: 'সংরক্ষিত ইতিহাস',
+        clearHistBtn: 'মুছুন',
+        ready: 'প্রস্তুত',
+        profit: 'লাভজনক',
+        loss: 'ক্ষতি',
+        neutral: 'সমান',
+        promptMsg: 'উপরে সংখ্যা লিখুন, সাথে সাথে ফলাফল ও বিশ্লেষণ দেখতে পাবেন।',
+        emptyHist: 'এখনো কোনো হিসাব সংরক্ষণ করা হয়নি।'
+      },
+      en: {
+        appTitle: 'Smart Analyzer',
+        lblKey: 'App Activation Key',
+        activateBtn: 'Activate App',
+        lockBtn: 'Lock',
+        keyValid: 'App activated successfully.',
+        keyInvalid: 'Invalid activation key. Please try again.',
+        keyLocked: 'App is now locked.',
+        lblBase: 'Base Amount / Investment',
+        lblTarget: 'Final / Current Value',
+        lblMode: 'Analysis Mode',
+        optProfit: 'Profit / Loss Analysis',
+        optGrowth: 'Percentage Growth / Drop',
+        saveBtn: 'Calculate & Save',
+        resetBtn: 'Reset',
+        resHeading: 'Analysis Result',
+        lblNet: 'Net Change',
+        lblPercent: 'Percentage',
+        histHeading: 'Saved History',
+        clearHistBtn: 'Clear',
+        ready: 'Ready',
+        profit: 'Positive',
+        loss: 'Negative',
+        neutral: 'Neutral',
+        promptMsg: 'Enter numbers above to see instant calculation and insight.',
+        emptyHist: 'No saved calculations yet.'
+      }
+    };
+
+    function isAppActivated() {
+      return localStorage.getItem('app_activated') === 'true';
+    }
+
+    function syncActivationUI() {
+      const activated = isAppActivated();
+      document.getElementById('mainApp').classList.toggle('hidden', !activated);
+      const msgEl = document.getElementById('authMsg');
+      if (activated) {
+        msgEl.textContent = i18n[currentLang].keyValid;
+        msgEl.style.color = 'var(--good-text)';
+      }
+    }
+
+    function handleActivate() {
+      const inputVal = (document.getElementById('keyInput').value || '').trim().toUpperCase();
+      const msgEl = document.getElementById('authMsg');
+      const t = i18n[currentLang];
+
+      if (inputVal === VALID_KEY) {
+        localStorage.setItem('app_activated', 'true');
+        msgEl.textContent = t.keyValid;
+        msgEl.style.color = 'var(--good-text)';
+        syncActivationUI();
+      } else {
+        msgEl.textContent = t.keyInvalid;
+        msgEl.style.color = 'var(--bad-text)';
+      }
+    }
+
+    function handleLock() {
+      localStorage.removeItem('app_activated');
+      document.getElementById('keyInput').value = '';
+      document.getElementById('mainApp').classList.add('hidden');
+      const msgEl = document.getElementById('authMsg');
+      msgEl.textContent = i18n[currentLang].keyLocked;
+      msgEl.style.color = 'var(--warn-text)';
+    }
+
+    function calculateAndAnalyze(saveToHistory) {
+      const base = parseFloat(document.getElementById('baseInput').value);
+      const target = parseFloat(document.getElementById('targetInput').value);
+      const badge = document.getElementById('statusBadge');
+      const netEl = document.getElementById('netResult');
+      const pctEl = document.getElementById('percentResult');
+      const insightEl = document.getElementById('insightBox');
+      const t = i18n[currentLang];
+
+      if (isNaN(base) || isNaN(target) || base === 0) {
+        netEl.textContent = '0.00';
+        pctEl.textContent = '0.00%';
+        badge.textContent = t.ready;
+        badge.className = 'badge good';
+        insightEl.textContent = t.promptMsg;
+        return;
+      }
+
+      const diff = target - base;
+      const pct = (diff / Math.abs(base)) * 100;
+      const sign = diff > 0 ? '+' : '';
+
+      netEl.textContent = `${sign}${diff.toFixed(2)}`;
+      pctEl.textContent = `${sign}${pct.toFixed(2)}%`;
+
+      if (diff > 0) {
+        badge.textContent = t.profit;
+        badge.className = 'badge good';
+        insightEl.textContent = currentLang === 'bn'
+          ? `আপনার মান ${base} থেকে বেড়ে ${target} হয়েছে। এখানে মোট ${diff.toFixed(2)} (${pct.toFixed(2)}%) ইতিবাচক বৃদ্ধি পাওয়া গেছে।`
+          : `Value increased from ${base} to ${target}, showing a positive gain of ${diff.toFixed(2)} (${pct.toFixed(2)}%).`;
+      } else if (diff < 0) {
+        badge.textContent = t.loss;
+        badge.className = 'badge bad';
+        insightEl.textContent = currentLang === 'bn'
+          ? `আপনার মান ${base} থেকে কমে ${target} হয়েছে। এখানে মোট ${Math.abs(diff).toFixed(2)} (${Math.abs(pct).toFixed(2)}%) হ্রাস পেয়েছে।`
+          : `Value dropped from ${base} to ${target}, showing a decrease of ${Math.abs(diff).toFixed(2)} (${Math.abs(pct).toFixed(2)}%).`;
+      } else {
+        badge.textContent = t.neutral;
+        badge.className = 'badge warn';
+        insightEl.textContent = currentLang === 'bn'
+          ? `মূল মান এবং বর্তমান মান সমান (${base})। কোনো লাভ বা ক্ষতি হয়নি।`
+          : `Base and final values are equal (${base}). No net change.`;
+      }
+
+      if (saveToHistory) {
+        const entry = {
+          id: Date.now(),
+          base,
+          target,
+          diff: `${sign}${diff.toFixed(2)}`,
+          pct: `${sign}${pct.toFixed(2)}%`
+        };
+        historyData.unshift(entry);
+        if (historyData.length > 20) historyData.pop();
+        localStorage.setItem('analyzer_history', JSON.stringify(historyData));
+        renderHistory();
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+      if (historyData.length === 0) {
+        list.innerHTML = `<li class="empty-msg">${i18n[currentLang].emptyHist}</li>`;
+        return;
+      }
+      historyData.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerHTML = `
+          <span>${item.base} → ${item.target}</span>
+          <strong>${item.diff} (${item.pct})</strong>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function clearHistory() {
+      historyData = [];
+      localStorage.removeItem('analyzer_history');
+      renderHistory();
+    }
+
+    function resetForm() {
+      document.getElementById('baseInput').value = '';
+      document.getElementById('targetInput').value = '';
+      calculateAndAnalyze(false);
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'bn' ? 'en' : 'bn';
+      document.getElementById('langBtn').textContent = currentLang === 'bn' ? 'EN' : 'বাং';
+      const t = i18n[currentLang];
+      document.getElementById('appTitle').textContent = t.appTitle;
+      document.getElementById('lblKey').textContent = t.lblKey;
+      document.getElementById('activateBtn').textContent = t.activateBtn;
+      document.getElementById('lockBtn').textContent = t.lockBtn;
+      document.getElementById('lblBase').textContent = t.lblBase;
+      document.getElementById('lblTarget').textContent = t.lblTarget;
+      document.getElementById('lblMode').textContent = t.lblMode;
+      document.getElementById('optProfit').textContent = t.optProfit;
+      document.getElementById('optGrowth').textContent = t.optGrowth;
+      document.getElementById('saveBtn').textContent = t.saveBtn;
+      document.getElementById('resetBtn').textContent = t.resetBtn;
+      document.getElementById('resHeading').textContent = t.resHeading;
+      document.getElementById('lblNet').textContent = t.lblNet;
+      document.getElementById('lblPercent').textContent = t.lblPercent;
+      document.getElementById('histHeading').textContent = t.histHeading;
+      document.getElementById('clearHistBtn').textContent = t.clearHistBtn;
+      syncActivationUI();
+      calculateAndAnalyze(false);
+      renderHistory();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => console.log('App Service Worker Active:', reg.scope))
+          .catch((err) => console.error('Service Worker Error:', err));
+      });
+    }
+
+    syncActivationUI();
+    renderHistory();
+  </script>
+</body>
+</html>
